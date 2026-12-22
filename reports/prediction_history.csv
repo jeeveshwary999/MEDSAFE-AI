@@ -1,0 +1,2 @@
+Device_Type,Purchase_Date,Age,Manufacturer,Model,Country,Maintenance_Cost,Downtime,Maintenance_Frequency,Failure_Event_Count,Predicted_Class,Prediction_Time
+Infusion Pump,2015-02-01,4.0,ABC,IP100,India,6000.0,3.0,3,1,Class 1 - Low Maintenance Severity,2026-12-22 22:55:40.385956

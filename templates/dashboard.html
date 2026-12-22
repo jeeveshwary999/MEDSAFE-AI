@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MEDSAFE AI Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            background: #080d1b;
+            color: white;
+            font-family: Arial;
+            padding: 30px;
+        }
+
+        h1 {
+            color: #00e5ff;
+        }
+
+        .card {
+            background: #151d35;
+            padding: 25px;
+            margin: 15px 0;
+            border-radius: 12px;
+        }
+
+        h2 {
+            color: #a78bfa;
+        }
+
+        .chart-container {
+            max-width: 650px;
+            margin: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #34415e;
+            text-align: left;
+        }
+
+        th {
+            color: #00e5ff;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>MEDSAFE AI</h1>
+    <h2>Device Analysis Dashboard</h2>
+
+    <div class="card">
+        <h2>Total Devices Analysed</h2>
+        <h1>{{ data.total_devices }}</h1>
+    </div>
+
+    <div class="card">
+        <h2>Maintenance Class Distribution</h2>
+
+        {% for name, count in data.class_counts.items() %}
+            <p>{{ name }} : {{ count }}</p>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h2>Device Type Distribution</h2>
+
+        {% for name, count in data.device_counts.items() %}
+            <p>{{ name }} : {{ count }}</p>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h2>Maintenance Class Chart</h2>
+        <div class="chart-container">
+            <canvas id="classChart"></canvas>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Device Type Chart</h2>
+        <div class="chart-container">
+            <canvas id="deviceChart"></canvas>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Recent Predictions</h2>
+
+        <table>
+            <tr>
+                <th>Device</th>
+                <th>Manufacturer</th>
+                <th>Predicted Class</th>
+                <th>Prediction Time</th>
+            </tr>
+
+            {% for row in data.history %}
+            <tr>
+                <td>{{ row.Device_Type }}</td>
+                <td>{{ row.Manufacturer }}</td>
+                <td>{{ row.Predicted_Class }}</td>
+                <td>{{ row.Prediction_Time }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <script type="application/json" id="class-data">{{ data.class_counts | tojson }}</script>
+    <script type="application/json" id="device-data">{{ data.device_counts | tojson }}</script>
+
+    <script>
+        const classData = JSON.parse(document.getElementById('class-data').textContent);
+        const classLabels = Object.keys(classData);
+        const classValues = Object.values(classData);
+
+        const deviceData = JSON.parse(document.getElementById('device-data').textContent);
+        const deviceLabels = Object.keys(deviceData);
+        const deviceValues = Object.values(deviceData);
+
+        new Chart(document.getElementById('classChart'), {
+            type: 'doughnut',
+            data: {
+                labels: classLabels,
+                datasets: [{
+                    data: classValues
+                }]
+            }
+        });
+
+        new Chart(document.getElementById('deviceChart'), {
+            type: 'bar',
+            data: {
+                labels: deviceLabels,
+                datasets: [{
+                    label: 'Number of Devices',
+                    data: deviceValues
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>
