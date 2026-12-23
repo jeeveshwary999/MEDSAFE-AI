@@ -27,7 +27,7 @@ def explain_model():
 
     print("Model loaded successfully!", flush=True)
 
-    # Step 3: Prepare input data
+    # Step 3: Prepare data
     print("\nStep 3: Preparing data...", flush=True)
 
     X = df.drop(columns=[
@@ -51,37 +51,58 @@ def explain_model():
 
     transformed_data = np.asarray(
         transformed_data,
-        dtype=float
+        dtype=np.float64
     )
 
     feature_names = preprocessor.get_feature_names_out()
 
     print("Feature processing completed!", flush=True)
 
-    # Step 5: SHAP explanation
-    print("\nStep 5: Running SHAP analysis...", flush=True)
+    # Step 5: Create SHAP background data
+    print("\nStep 5: Running Interventional SHAP...", flush=True)
 
-    explainer = shap.TreeExplainer(classifier)
+    background = transformed_data[
+        :min(20, len(transformed_data))
+    ]
 
-    shap_values = explainer.shap_values(transformed_data)
+    explainer = shap.TreeExplainer(
+        classifier,
+        data=background,
+        feature_perturbation="interventional",
+        model_output="probability"
+    )
+
+    shap_values = explainer.shap_values(
+        transformed_data,
+        check_additivity=False
+    )
 
     print("SHAP values calculated!", flush=True)
 
-    # Handle different SHAP output formats
+    # Step 6: Handle SHAP output
     if isinstance(shap_values, list):
+
         values = shap_values[0]
 
     elif isinstance(shap_values, np.ndarray) and len(shap_values.shape) == 3:
+
         values = shap_values[:, :, 0]
 
     else:
+
         values = shap_values
 
-    # Step 6: Save SHAP graph
-    print("\nStep 6: Generating SHAP graph...", flush=True)
+    if not np.isfinite(values).all():
+        raise ValueError("SHAP returned invalid numerical values.")
+
+    print("SHAP values processed!", flush=True)
+
+    # Step 7: Create reports folder
+    print("\nStep 7: Generating SHAP graph...", flush=True)
 
     os.makedirs("reports/risk_analysis", exist_ok=True)
 
+    # Generate summary plot
     shap.summary_plot(
         values,
         transformed_data,
@@ -96,7 +117,8 @@ def explain_model():
 
     plt.savefig(
         "reports/risk_analysis/shap_summary.png",
-        bbox_inches="tight"
+        bbox_inches="tight",
+        dpi=300
     )
 
     plt.close()
